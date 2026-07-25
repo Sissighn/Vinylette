@@ -114,4 +114,44 @@ final class WidgetLayoutAnchorTests: XCTestCase {
             "The tonearm must not be clipped by the window edge"
         )
     }
+
+    func testControlBarsFollowTheirRecordCenters() {
+        XCTAssertEqual(
+            WidgetLayout.controls(for: .classicLabel).horizontalOffset,
+            WidgetLayout.deckDisc.center.x
+        )
+        XCTAssertEqual(
+            WidgetLayout.controls(for: .albumCover).horizontalOffset,
+            WidgetLayout.deckDisc.center.x
+        )
+        XCTAssertEqual(
+            WidgetLayout.controls(for: .sleeve).horizontalOffset,
+            WidgetLayout.sleeveDisc.center.x
+        )
+    }
+
+    func testSleeveControlsAreMoreCompactThanDeckControls() {
+        let deck = WidgetLayout.controls(for: .classicLabel)
+        let sleeve = WidgetLayout.controls(for: .sleeve)
+
+        XCTAssertLessThan(sleeve.primaryDiameter, deck.primaryDiameter)
+        XCTAssertLessThan(sleeve.secondaryDiameter, deck.secondaryDiameter)
+        XCTAssertLessThan(sleeve.spacing, deck.spacing)
+    }
+
+    func testEveryControlBarFitsInsideTheWidgetContent() {
+        for design in WidgetDesign.allCases {
+            let controls = WidgetLayout.controls(for: design)
+            let width =
+                controls.primaryDiameter
+                + 3 * controls.secondaryDiameter
+                + 3 * controls.spacing
+                + 2 * controls.horizontalPadding
+            let leftEdge = controls.horizontalOffset - width / 2
+            let rightEdge = controls.horizontalOffset + width / 2
+
+            XCTAssertGreaterThanOrEqual(leftEdge, -WidgetLayout.contentSize.width / 2)
+            XCTAssertLessThanOrEqual(rightEdge, WidgetLayout.contentSize.width / 2)
+        }
+    }
 }
