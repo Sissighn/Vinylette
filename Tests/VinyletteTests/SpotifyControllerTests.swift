@@ -122,6 +122,22 @@ final class SpotifyControllerLifecycleTests: XCTestCase {
         XCTAssertTrue(scripts.scripts.contains { $0.contains("previous track") })
     }
 
+    func testRepeatTogglesOptimisticallyAndSendsExplicitValue() {
+        let scripts = ScriptRecorder()
+        let controller = makeController(scripts: scripts)
+        controller.receive(playingSnapshot(track))
+
+        controller.toggleRepeat()
+
+        XCTAssertTrue(controller.state.isRepeating)
+        XCTAssertTrue(scripts.scripts.contains { $0.contains("set repeating to true") })
+
+        controller.toggleRepeat()
+
+        XCTAssertFalse(controller.state.isRepeating)
+        XCTAssertTrue(scripts.scripts.contains { $0.contains("set repeating to false") })
+    }
+
     func testCommandsAreIgnoredWhileSpotifyIsUnavailable() {
         let scripts = ScriptRecorder()
         let controller = makeController(scripts: scripts, spotifyIsRunning: false)
@@ -129,6 +145,7 @@ final class SpotifyControllerLifecycleTests: XCTestCase {
         controller.playPause()
         controller.nextTrack()
         controller.previousTrack()
+        controller.toggleRepeat()
 
         XCTAssertEqual(controller.state, .spotifyUnavailable)
         XCTAssertTrue(scripts.scripts.isEmpty, "No AppleScript may run without Spotify")
