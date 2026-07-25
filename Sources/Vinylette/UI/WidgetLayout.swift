@@ -36,6 +36,53 @@ enum WidgetLayout {
     static let sleeveDisc = DiscPlacement(center: CGPoint(x: 38, y: 0), diameter: 165)
     static let sleeveCoverCenter = CGPoint(x: -50, y: 0)
 
+    /// Geometry for the hover controls. Each composition centers the bar on
+    /// its record and scales it to the visual weight of that design.
+    struct ControlsPlacement: Equatable {
+        let spacing: CGFloat
+        let horizontalPadding: CGFloat
+        let verticalPadding: CGFloat
+        let primaryDiameter: CGFloat
+        let secondaryDiameter: CGFloat
+        let horizontalOffset: CGFloat
+        let bottomPadding: CGFloat
+    }
+
+    static func controls(for design: WidgetDesign) -> ControlsPlacement {
+        switch design {
+        case .classicLabel:
+            return ControlsPlacement(
+                spacing: 14,
+                horizontalPadding: 14,
+                verticalPadding: 7,
+                primaryDiameter: 34,
+                secondaryDiameter: 25,
+                horizontalOffset: deckDisc.center.x,
+                bottomPadding: 5
+            )
+        case .albumCover:
+            return ControlsPlacement(
+                spacing: 13,
+                horizontalPadding: 13,
+                verticalPadding: 7,
+                primaryDiameter: 34,
+                secondaryDiameter: 25,
+                horizontalOffset: deckDisc.center.x,
+                bottomPadding: 5
+            )
+        case .sleeve:
+            return ControlsPlacement(
+                spacing: 10,
+                horizontalPadding: 10,
+                verticalPadding: 6,
+                primaryDiameter: 30,
+                secondaryDiameter: 22,
+                horizontalOffset: sleeveDisc.center.x,
+                bottomPadding: 8
+            )
+        }
+    }
+
     /// The deck is the reference composition: every other design derives its
     /// tonearm placement from the arm's position relative to this disc, so the
     /// stylus always lands on the same groove regardless of record size.
